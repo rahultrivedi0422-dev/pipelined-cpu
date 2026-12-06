@@ -1,0 +1,19 @@
+# ModelSim generated files
+work/
+modelsim.ini
+transcript*
+*.wlf
+*.vcd
+*.vstf
+
+# Generated packages and development test output
+*.zip
+*.zip.sha256
+validation/
+
+# Editor and operating-system files
+.vscode/
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store
