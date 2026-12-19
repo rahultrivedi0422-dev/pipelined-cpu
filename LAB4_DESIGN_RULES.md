@@ -22,9 +22,9 @@ The lab handouts define the ten supported instructions, BL's link value of the b
 
 | Handout | Requirements carried into Lab 4 |
 | --- | --- |
-| Lab 1 register file | Build a structural datapath using gates with at most four inputs and 50 ps delay per primitive. Build state from the supplied `D_FF` and keep X31 hardwired to zero. RTL and dataflow are allowed for CPU control. Supply ModelSim scripts and wave setup and attend the TA demo. |
+| Lab 1 register file | Build a structural datapath using gates with at most four inputs and 50 ps delay per primitive. Build state from the supplied `D_FF` and keep X31 hardwired to zero. RTL and dataflow are allowed for CPU control. Supply ModelSim scripts and waveform setup. |
 | Lab 2 ALU | Preserve the ALU interface, operation codes, and negative, zero, carry, and overflow outputs. |
-| Lab 3 CPU | Follow the instruction encodings and semantics, reuse the supplied memories, and provide a CPU testbench and demo signals. The instruction descriptions specify the Lab 4 branch and load delay slots. |
+| Lab 3 CPU | Follow the instruction encodings and semantics, reuse the supplied memories, and provide a CPU testbench and waveform setup. The instruction descriptions specify the Lab 4 branch and load delay slots. |
 | Lab 4 CPU | Pipeline the same ten instructions with forwarding and one delay slot after each load and branch. Reuse the Lab 3 programs and show the modified registers at the end of execution. |
 
 ## Reusable components and coding style

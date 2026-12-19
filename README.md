@@ -39,7 +39,7 @@ To run another program, change the active `BENCHMARK` definition in [instructmem
 `define BENCHMARK "benchmarks/test03_CbzB.arm"
 ```
 
-The [benchmark suite](benchmarks/) covers arithmetic, branches, loads and stores, forwarding, sorting, and Fibonacci. All nine programs passed the ModelSim checks at a 40 ns clock period. [Demo notes](DEMO.md) list the expected results and signals to watch.
+The [benchmark suite](benchmarks/) covers arithmetic, branches, loads and stores, forwarding, sorting, and Fibonacci. All nine programs passed the ModelSim checks at a 40 ns clock period.
 
 ## Project files
 
