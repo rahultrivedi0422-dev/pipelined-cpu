@@ -1,42 +1,52 @@
-# EE469 Lab 4 — Pipelined ARM CPU
+# Pipelined CPU
 
-This project implements IF, ID, EX, MEM, and WB stages. The datapath is structural; the controller decodes instructions, selects forwarding, resolves branches in ID, and qualifies writes. The CPU supports ADDI, ADDS, SUBS, LDUR, STUR, B, B.LT, BL, BR, and CBZ.
+A 64-bit CPU written in SystemVerilog with a five-stage pipeline and a structural datapath. It implements a subset of ARM instructions and includes a ModelSim testbench, waveform setup, and nine benchmark programs.
+
+## Architecture
+
+| Stage | Work |
+| --- | --- |
+| IF — Fetch | Read the instruction at the current PC and compute the next sequential address. |
+| ID — Decode | Decode controls, read and forward register operands, and resolve branches. |
+| EX — Execute | Run the ALU, calculate load and store addresses, and compute condition flags. |
+| MEM — Memory | Access data memory and select the value to forward or write back. |
+| WB — Writeback | Write the result to the register file on the falling clock phase. |
+
+The CPU supports `ADDI`, `ADDS`, `SUBS`, `LDUR`, `STUR`, `B`, `B.LT`, `BL`, `BR`, and `CBZ`.
+
+- **Data forwarding.** Each Decode operand independently selects a register file, EX, or MEM value. The newest matching producer takes priority. The falling-phase write lets Decode read a result written by WB in the same cycle.
+- **Load delay.** The loaded value is available for forwarding from MEM. Programs leave one independent instruction or NOP between `LDUR` and its first consumer.
+- **Branch delay.** Decode selects the next PC. The instruction immediately after a branch executes as its delay slot on either branch outcome. `CBZ` checks a forwarded register value, and `B.LT` uses the newest negative and overflow flags.
+- **Zero register.** X31 always reads zero. `ADDS` and `SUBS` targeting X31 still update flags.
+
+Open [the pipeline diagram](LAB4_PIPELINE_DIAGRAM.html) locally to explore the datapath and forwarding paths.
 
 ## Run in ModelSim
 
-Extract the ZIP. In ModelSim, change directory to its `lab4` folder, which contains `runlab.do`, then run:
+1. Clone or download the repository and open ModelSim.
+2. Set ModelSim’s working directory to the folder containing `runlab.do`.
+3. Enter this command in the Transcript window.
 
-```tcl
-do runlab.do
-```
+   ```tcl
+   do runlab.do
+   ```
 
-This compiles the local SystemVerilog files, creates the work library, loads `cpu_tb` with signal access and 1 ps resolution, applies `cpu_wave.do`, and runs until the testbench stops. The default benchmark is `test01_AddiB.arm`, the clock period is 40 ns, and the run length is 1,000 cycles after two reset rising edges.
+The script compiles the SystemVerilog files, starts `cpu_tb`, and loads the waveform layout. The testbench uses a 40 ns clock and runs for 1,000 cycles after reset. The default benchmark, `test01_AddiB.arm`, leaves X0–X4 with values 0–4 and loops between byte addresses 20 and 24.
 
-The default result is X0–X4 = 0–4, X31 = 0, and alternating HALT/slot PCs 20 and 24. The self-branch continues to loop; the testbench stops the simulation.
-
-## Select a benchmark
-
-Change the filename in the existing active `BENCHMARK` definition near the top of `instructmem.sv`. For example:
+To run another program, change the active `BENCHMARK` definition in [instructmem.sv](instructmem.sv) and run the same command again.
 
 ```systemverilog
 `define BENCHMARK "benchmarks/test03_CbzB.arm"
 ```
 
-Save the file and run `do runlab.do` again to recompile and load it. Keep one active definition and use a path relative to this folder. Restore `benchmarks/test01_AddiB.arm` in that definition to return to ADDI/B. The original launcher accepts an optional module name, such as `do runlab.do regstim`; it has no benchmark or cycle-count arguments. CPU runs keep the testbench's 1,000-cycle setting.
+The [benchmark suite](benchmarks/) covers arithmetic, branches, loads and stores, forwarding, sorting, and Fibonacci. All nine programs passed the ModelSim checks at a 40 ns clock period. [Demo notes](DEMO.md) list the expected results and signals to watch.
 
-All nine supplied benchmarks passed the Step 7 assertion suite at 40 ns. See [DEMO.md](DEMO.md) for the demo commands and expected results.
+## Project files
 
-## Design behavior
-
-- Forward EX and MEM values into ID, independently for register sources A and B; a ready EX match wins.
-- Leave one independent instruction or no-op between LDUR and its first consumer. There is no automatic load stall.
-- Execute one delay slot after a branch, whether taken or untaken. Resolve its target and condition in ID.
-- BL writes PC+4 to X30. BR reads the course encoding's Rd field as its target register.
-- Pipeline registers update on rising `clk`. The register file writes 50 ps after falling `clk`, allowing a same-cycle ID read before the next capture.
-- X31 stays zero. ADDS/SUBS to X31 still update flags.
-
-## Package contents
-
-`cpu.sv` connects `datapath.sv` and `controller.sv`. The other design files supply the ALU, register file, muxes, adders, flip-flops, and memory models. `cpu_tb.sv`, component testbenches, run/wave scripts, and the nine files in `benchmarks/` are included. `MANIFEST.sha256` lists the packaged file hashes.
-
-Generated work libraries, simulator configuration, transcripts, waveform databases, development checkpoints, and validation output are excluded. They are created locally as needed. No external project files are needed to compile or run the CPU.
+| File | Role |
+| --- | --- |
+| [cpu.sv](cpu.sv) | Connects the datapath and controller. |
+| [datapath.sv](datapath.sv) | Implements pipeline registers, operand muxes, branch logic, and memory connections. |
+| [controller.sv](controller.sv) | Decodes instructions, selects forwarding, and qualifies write enables. |
+| [cpu_tb.sv](cpu_tb.sv) and [cpu_wave.do](cpu_wave.do) | CPU testbench and waveform setup. |
+| [benchmarks/](benchmarks/) | Instruction programs loaded by the simulator. |
